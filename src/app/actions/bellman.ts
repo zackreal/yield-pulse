@@ -55,8 +55,10 @@ export async function simulateBellmanPolicy(params: SimulatorParams) {
         // bucketSize could be > 1, so exact bucket is ceil(s/bucketSize)
         const bucket = Math.ceil(s / bucketSize);
         // Ensure bucket is within bounds (0 to numBuckets)
-        const safeBucket = Math.min(bucket, policyMatrix[d].length - 1);
-        const price = policyMatrix[d][safeBucket];
+        // policyMatrix[t] counts days from today, so "d days left" is row daysToExpiry - d
+        const row = policyMatrix[daysToExpiry - d];
+        const safeBucket = Math.min(bucket, row.length - 1);
+        const price = row[safeBucket];
         uiPolicyMatrix[s][d] = price.toLocaleString('id-ID');
       }
     });
@@ -69,7 +71,7 @@ export async function simulateBellmanPolicy(params: SimulatorParams) {
   const safeTargetBucket = Math.min(targetBucket, policyMatrix[0].length - 1);
 
   for (let d = 7; d >= 1; d--) {
-    const price = policyMatrix[d][safeTargetBucket];
+    const price = policyMatrix[daysToExpiry - d][safeTargetBucket];
     decayCurve.push({
       day: `Day ${d}`,
       price: Math.round(price),
